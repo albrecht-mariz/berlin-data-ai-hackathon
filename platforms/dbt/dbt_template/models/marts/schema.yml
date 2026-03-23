@@ -1,0 +1,174 @@
+version: 2
+
+models:
+  - name: mart_streaming_wars
+    description: "Provider market share and week-over-week momentum. Grain: 1 row per provider / market / week / monetization_type."
+    columns:
+      - name: event_week
+        description: "Start of the ISO week (UTC)"
+        meta:
+          dimension:
+            type: date
+      - name: app_locale
+        description: "User's chosen market (e.g. de_DE) — not geo_country"
+        meta:
+          dimension:
+            type: string
+      - name: provider_name
+        description: "Streaming provider display name"
+        meta:
+          dimension:
+            type: string
+      - name: monetization_type
+        description: "flatrate / free / rent / buy / ads / sports"
+        meta:
+          dimension:
+            type: string
+      - name: clickout_count
+        description: "Total clickouts to this provider"
+        meta:
+          metrics:
+            total_clickouts:
+              type: sum
+      - name: unique_users
+        description: "Distinct users who clicked out to this provider"
+        meta:
+          metrics:
+            total_unique_users:
+              type: sum
+      - name: market_share_pct
+        description: "Provider's % share of all clickouts in this market/week"
+        meta:
+          metrics:
+            avg_market_share_pct:
+              type: average
+      - name: wow_growth_pct
+        description: "Week-over-week clickout growth %"
+        meta:
+          metrics:
+            avg_wow_growth:
+              type: average
+
+  - name: mart_fragmentation_index
+    description: "Country-level fragmentation: how many providers users need to cover their content. Grain: 1 row per country."
+    columns:
+      - name: app_locale
+        description: "User's chosen market"
+        meta:
+          dimension:
+            type: string
+      - name: total_users
+        description: "Total users in this market"
+        meta:
+          metrics:
+            total_users:
+              type: sum
+      - name: avg_providers_needed
+        description: "Average number of distinct providers a user needs"
+        meta:
+          metrics:
+            avg_providers_needed:
+              type: average
+      - name: median_providers_needed
+        description: "Median providers needed"
+        meta:
+          metrics:
+            median_providers_needed:
+              type: average
+      - name: fragmentation_band
+        description: "low (1–2) / medium (3–4) / high (5+)"
+        meta:
+          dimension:
+            type: string
+      - name: pct_high_fragmentation
+        description: "% of users needing 5+ providers"
+        meta:
+          metrics:
+            avg_pct_high_fragmentation:
+              type: average
+
+  - name: mart_licensing_candidates
+    description: "Title-level licensing intelligence scoring AVOD and TVOD potential. Grain: 1 row per title."
+    columns:
+      - name: title_id
+        description: "JustWatch entity ID (tm = movie, ts = show)"
+        meta:
+          dimension:
+            type: string
+      - name: title
+        description: "Title name"
+        meta:
+          dimension:
+            type: string
+      - name: object_type
+        description: "movie or show"
+        meta:
+          dimension:
+            type: string
+      - name: genre_tmdb
+        description: "Genres array from TMDb"
+        meta:
+          dimension:
+            type: string
+      - name: imdb_score
+        description: "IMDb rating (0–10)"
+        meta:
+          metrics:
+            avg_imdb_score:
+              type: average
+      - name: avod_demand_signal
+        description: "AVOD attractiveness score (watchlist + clicks + trailers, minus paid clickouts)"
+        meta:
+          metrics:
+            avg_avod_signal:
+              type: average
+      - name: tvod_demand_signal
+        description: "TVOD attractiveness score (rent/buy intent weighted)"
+        meta:
+          metrics:
+            avg_tvod_signal:
+              type: average
+      - name: overall_priority_score
+        description: "Combined licensing priority score adjusted for cost proxy"
+        meta:
+          metrics:
+            avg_priority_score:
+              type: average
+      - name: cross_market_demand
+        description: "Number of distinct markets showing demand for this title"
+        meta:
+          metrics:
+            avg_cross_market_demand:
+              type: average
+      - name: recommendation_type
+        description: "AVOD / TVOD / BOTH / UNDERSERVED — primary licensing direction"
+        meta:
+          dimension:
+            type: string
+      - name: rank_in_category
+        description: "Rank within recommendation_type (1 = top candidate in that category)"
+        meta:
+          dimension:
+            type: number
+
+  - name: mart_licensing_briefs
+    description: "Top licensing candidates with Cortex AI-generated rationale. Run after mart_licensing_candidates."
+    columns:
+      - name: title
+        meta:
+          dimension:
+            type: string
+      - name: recommendation_type
+        meta:
+          dimension:
+            type: string
+      - name: overall_priority_score
+        meta:
+          metrics:
+            avg_priority_score:
+              type: average
+      - name: licensing_rationale
+        description: "Cortex-generated one-sentence licensing pitch"
+        meta:
+          dimension:
+            type: string

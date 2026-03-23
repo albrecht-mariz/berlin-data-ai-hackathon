@@ -1,0 +1,10 @@
+# dbt with Snowflake adapter — install in project venv:
+# uv pip install dbt-snowflake
+dbt-snowflake
+
+# Snowflake CLI — install as isolated tool (conflict with dbt deps):
+# uv tool install snowflake-cli
+# then: snow sql -q "..." -c hackathon
+
+# Lightdash CLI — npm, not pip:
+# npm install -g @lightdash/cli

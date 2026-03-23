@@ -4,3 +4,25 @@
 # Logs
 logs/
 *.log
+
+# venv
+.venv/
+.venv
+
+# dbt build artifacts
+target/
+dbt_packages/
+dbt_modules/
+
+# Secrets / credentials
+.env
+profiles.yml
+connections.toml
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
